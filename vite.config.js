@@ -11,7 +11,8 @@ export default defineConfig({
   plugins: [
     react(),
     crx({
-      manifest: createManifest(target)
+      manifest: createManifest(target),
+      browser: target === 'firefox' ? 'firefox' : 'chrome'
     })
   ],
   resolve: {

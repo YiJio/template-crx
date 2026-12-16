@@ -35,3 +35,15 @@ export function parsePage(options?: { includeText?: boolean }) {
 		options
 	});
 }
+
+export function getSelection() {
+	return sendMessage({
+		type: 'GET_SELECTION'
+	});
+}
+
+export function toggleFloating() {
+	return sendMessage({
+		type: 'TOGGLE_FLOATING'
+	});
+}
