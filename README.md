@@ -4,6 +4,29 @@ A reusable cross-browser browser extension starter built with React, TypeScript,
 
 Designed for Chrome, Microsoft Edge, and Firefox support.
 
+## Contents
+
+* [Pick Up Where You Left Off](#pick-up-where-you-left-off)
+* [Tech Stack](#tech-stack)
+* [Instructions](#instructions)
+* [Project Structure](#project-structure)
+* [Conventions](#conventions)
+* [Status](#status)
+* [How it Works](#how-it-works)
+* [Builds](#builds)
+
+## Pick Up Where You Left Off
+
+```bash
+npm install
+npm run dev
+npm run typecheck
+```
+
+* **Status:**
+* **Next steps:**
+* **Known problems:**
+
 ## Tech Stack
 
 * React
@@ -153,6 +176,9 @@ my-extension/
 ├── src/
 │   │
 │   ├── manifest/
+│   │   ├── create-manifest.js
+│   │   │   # Builds the manifest for the target browser. Firefox settings live here.
+│   │   │
 │   │   ├── manifest.base.js
 │   │   │   # Shared Manifest V3 configuration.
 │   │   │   # Permissions, name, version, action, content scripts, etc.
@@ -216,7 +242,7 @@ my-extension/
 │   │   │   # Content script entry point.
 │   │   │   # Runs inside matching webpages.
 │   │   │
-│   │   ├── floatingMount.js
+│   │   ├── floating.js
 │   │   │   # Creates the floating app mount point.
 │   │   │   # Used for in-page floating extension interfaces.
 │   │   │
@@ -224,7 +250,7 @@ my-extension/
 │   │   │   # Page interaction helpers.
 │   │   │   # Selection, highlighting, position, and DOM operations.
 │   │   │
-│   │   └── pageEvents.js
+│   │   └── events.js
 │   │       # Optional page event listeners.
 │   │       # Selection changes, mouse events, scroll, and similar events.
 │   │
@@ -278,14 +304,12 @@ my-extension/
 │       │       # Optional local/cloud synchronization helpers.
 │       │       # Hydrates app state and synchronizes changes.
 │       │
-│       ├── context/
+│       ├── contexts/
 │       │   │
 │       │   ├── app.context.tsx
 │       │   │   # Main React Context provider.
 │       │   │   # Stores shared application state.
-│       │   │
-│       │   └── app.provider.tsx
-│       │       # Provider component that initializes and supplies app state.
+│       │       # Also exports AppProvider, which initializes and supplies state.
 │       │
 │       ├── components/
 │       │   # React UI components.
@@ -310,6 +334,23 @@ my-extension/
 </details>
 
 > Some files above are optional placeholders. You do not need to implement every feature in every extension. Keep the infrastructure reusable, but only add actual functionality when the extension needs it.
+
+---
+
+## Conventions
+
+* Files and folders: lowercase kebab-case (`create-manifest.js`, `extension-api.ts`), with role suffixes where useful (`app.context.tsx`)
+* Components and types: `PascalCase`; functions: `camelCase`; message types: `UPPER_SNAKE_CASE`
+* JavaScript for extension infrastructure, TypeScript for the React app
+* Imports grouped under comments: `// packages`, `// contexts`, `// api`, `// components`, `// styles`
+
+---
+
+## Status
+
+Checked on 2026-12-15: type check, Chrome and Firefox builds, and in headless Chrome: storage persistence, active tab, page parsing, selection, and the floating app. Edge, Firefox and the side panel have not been tried by hand.
+
+Before publishing: replace the placeholder icons in `public/icons/`, change the Firefox ID in `manifest.firefox.js`, and narrow `permissions` / `host_permissions`.
 
 ---
 
@@ -354,7 +395,7 @@ my-extension/
         ├── App.tsx
         ├── components/
         ├── hooks/
-        ├── context/
+        ├── contexts/
         ├── types/
         └── utils/
 ```
@@ -405,11 +446,14 @@ The browser opens the popup when the user clicks the extension icon.
 ```tsx
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { AppProvider } from "../app/contexts/app.context";
 import App from "../app/App";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App mode="popup" />
+    <AppProvider>
+      <App mode="popup" />
+    </AppProvider>
   </React.StrictMode>
 );
 ```
@@ -446,35 +490,35 @@ src/app/App.tsx
 ```tsx
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { AppProvider } from "../app/contexts/app.context";
 import App from "../app/App";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App mode="sidepanel" />
+    <AppProvider>
+      <App mode="sidepanel" />
+    </AppProvider>
   </React.StrictMode>
 );
 ```
 
 ### Floating Injected App
 
-This interface appears directly on a webpage.
+This interface appears directly on a webpage, when the user clicks **Floating app** in the popup or side panel.
 
 ```text
-Webpage
+popup button
+  ↓ TOGGLE_FLOATING
+background/router.js
   ↓
 content/index.js
-floating.js
   ↓
-injected/main.tsx
+injected/main.tsx  (toggleFloating)
   ↓
-app/App.tsx
+app/App.tsx, inside a shadow root
 ```
 
-The content script runs in the webpage and creates a mount point.
-
-The React app renders into that mount point.
-
-The floating app can be positioned, moved, opened, closed, or displayed based on the webpage.
+The shadow root keeps the webpage's CSS and the extension's CSS apart. Styles for the floating app go in `src/app/styles/root.css`.
 
 ---
 

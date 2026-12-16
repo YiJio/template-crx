@@ -1,53 +1,46 @@
 // packages
-import React, { useState } from 'react';
+import { useState } from 'react';
 // contexts
-import { useApp } from './context/app.context';
+import { useApp } from './contexts/app.context';
 // api
-import { getActiveTab, getSelection, parsePage } from './api/extension-api';
+import { getActiveTab, getSelection, parsePage, toggleFloating } from './api/extension-api';
 
 type AppProps = {
-  mode: 'popup' | 'sidepanel' | 'floating';
+	mode: 'popup' | 'sidepanel' | 'floating';
 };
 
 export default function App({ mode }: AppProps) {
-  // hooks
-  const { value, setValue } = useApp();
-  // states
-  const [result, setResult] = useState<unknown>(null);
+	// hooks
+	const { value, setValue } = useApp();
+	// states
+	const [result, setResult] = useState<unknown>(null);
 
-  async function inspectPage() {
-    setResult(await parsePage({ includeText: false }));
-  }
+	const show = async (action: () => Promise<unknown>) => {
+		try {
+			setResult(await action());
+		} catch (error) {
+			setResult({ ok: false, error: String(error) });
+		}
+	};
 
-  async function inspectSelection() {
-    setResult(await getSelection());
-  }
+	return (
+		<main className={`app app--${mode}`}>
+			<h1>Extension Starter</h1>
+			<p>Current interface: {mode}</p>
 
-  async function inspectTab() {
-    setResult(await getActiveTab());
-  }
+			<label>
+				Example app state
+				<input value={value} onChange={(event) => setValue(event.target.value)} placeholder='Type something' />
+			</label>
 
-  return (
-    <main className={`app app--${mode}`}>
-      <h1>Extension Starter</h1>
-      <p>Current interface: {mode}</p>
+			<div className='actions'>
+				<button onClick={() => show(() => parsePage({ includeText: false }))}>Parse page</button>
+				<button onClick={() => show(getSelection)}>Get selection</button>
+				<button onClick={() => show(getActiveTab)}>Get tab</button>
+				<button onClick={() => show(toggleFloating)}>{mode === 'floating' ? 'Close' : 'Floating app'}</button>
+			</div>
 
-      <label>
-        Example app state
-        <input
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder='Type something'
-        />
-      </label>
-
-      <div className='actions'>
-        <button onClick={inspectPage}>Parse page</button>
-        <button onClick={inspectSelection}>Get selection</button>
-        <button onClick={inspectTab}>Get active tab</button>
-      </div>
-
-      <pre>{JSON.stringify(result, null, 2)}</pre>
-    </main>
-  );
+			{result !== null && <pre>{JSON.stringify(result, null, 2)}</pre>}
+		</main>
+	);
 }

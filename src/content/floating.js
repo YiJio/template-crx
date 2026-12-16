@@ -1,17 +1,17 @@
-// edit
+// creates the floating app mount point inside a shadow root,
+// so the page's CSS and ours cannot affect each other
+export function createFloating(css = '') {
+	const host = document.createElement('div');
+	host.id = 'extension-floating-root';
+	host.style.cssText = 'position:fixed; right:24px; bottom:24px; z-index:2147483647;';
 
-export function createFloating() {
-	const existing = document.getElementById("extension-floating-root");
-	if (existing) return existing;
+	const shadow = host.attachShadow({ mode: 'open' });
+	const style = document.createElement('style');
+	style.textContent = css;
+	const root = document.createElement('div');
+	root.className = 'floating';
+	shadow.append(style, root);
 
-	const root = document.createElement("div");
-	root.id = "extension-floating-root";
-	root.style.position = "fixed";
-	root.style.right = "24px";
-	root.style.bottom = "24px";
-	root.style.zIndex = "999999";
-	root.style.pointerEvents = "auto";
-
-	document.documentElement.appendChild(root);
-	return root;
+	document.documentElement.appendChild(host);
+	return { host, root };
 }

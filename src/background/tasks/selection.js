@@ -1,12 +1,8 @@
 // functions
 import { sendTabMessage } from '../../extension/messaging.js';
+import { getActiveTabId } from './tabs.js';
 
-export async function getFromSender(sender) {
-	const tabId = sender?.tab?.id;
-
-	if (!tabId) {
-		throw new Error('The request did not originate from a tab.');
-	}
-
-	return sendTabMessage(tabId, { type: 'GET_SELECTION' });
+// forwards a request to the content script of the current tab
+export async function sendToPage(sender, message) {
+	return sendTabMessage(await getActiveTabId(sender), message);
 }

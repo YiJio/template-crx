@@ -1,0 +1,5 @@
+/* shared by popup, side panel and floating app */
+.app { box-sizing:border-box; min-width:320px; padding:16px; font-family:system-ui, sans-serif; background:#fff; color:#111; }
+.app--floating { border:1px solid #ccc; border-radius:8px; box-shadow:0 8px 24px #0003; }
+.app .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.app pre { max-height:200px; overflow:auto; white-space:pre-wrap; }

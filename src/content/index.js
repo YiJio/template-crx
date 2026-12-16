@@ -1,26 +1,18 @@
-import { ext } from '../extension/browser.js';
-import { createFloating } from './floating.js';
+// functions
+import { onMessage } from '../extension/messaging.js';
+import { MESSAGE_TYPES } from '../extension/messages.js';
+import { toggleFloating } from '../injected/main.tsx';
 import { getSelectedText, getSelectionPosition, highlightSelection } from './interaction.js';
 
-const root = createFloating();
-
-ext.runtime.onMessage.addListener((message) => {
-  if (message?.type === 'GET_SELECTION') {
-    return Promise.resolve({
-      text: getSelectedText(),
-      position: getSelectionPosition()
-    });
-  }
-
-  if (message?.type === 'HIGHLIGHT_SELECTION') {
-    return Promise.resolve({
-      ok: highlightSelection(message.options)
-    });
-  }
-
-  return undefined;
+onMessage((message) => {
+	switch (message?.type) {
+		case MESSAGE_TYPES.GET_SELECTION:
+			return { text: getSelectedText(), position: getSelectionPosition() };
+		case MESSAGE_TYPES.HIGHLIGHT_SELECTION:
+			return { ok: highlightSelection(message.options) };
+		case MESSAGE_TYPES.TOGGLE_FLOATING:
+			return { open: toggleFloating() };
+		default:
+			return undefined;
+	}
 });
-
-// The root is intentionally created but not populated by default.
-// The injected React entry can be added by a project when needed.
-void root;
