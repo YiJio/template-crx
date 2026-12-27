@@ -4,6 +4,8 @@ A reusable cross-browser browser extension starter built with React, TypeScript,
 
 Designed for Chrome, Microsoft Edge, and Firefox support.
 
+> **Starting a new extension?** Try [template-wxt](https://github.com/YiJio/template-wxt) first. It uses WXT, which writes the manifest for each browser, reloads while you code and zips for the stores. This template (CRXJS + Vite, wired by hand) stays for when you want full control of the build.
+
 ## Contents
 
 * [Pick Up Where You Left Off](#pick-up-where-you-left-off)
@@ -55,7 +57,7 @@ Install the following before starting:
 ### 2. Clone respository
 
 ```bash
-git clone https://github.com/YiJio/template-ext.git .
+git clone https://github.com/YiJio/template-crx.git .
 ```
 * If you cloned the starter and want your new extension to have its own Git history:
 
@@ -715,7 +717,7 @@ When a new feature is needed, add it to the appropriate layer rather than changi
 
 ```bash
 # Clone
-git clone https://github.com/YiJio/template-ext.git .
+git clone https://github.com/YiJio/template-crx.git .
 
 # Enter project
 cd my-extension
